@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — ThreatLens{% endblock %}
+
+{% block content %}
+<div class="page-header container">
+  <div class="eyebrow"></div>
+  <h1 class="page-title">Welcome back Admin</h1>
+  <p class="page-subtitle">A quick look at how the app is being used.</p>
+</div>
+
+<div class="container" style="padding-bottom: 70px;">
+  <div class="model-cards" style="margin-bottom: 32px;">
+    <div class="model-card" style="--model-color: var(--primary);">
+      <h3>Registered users</h3>
+      <div style="font-family: var(--font-mono); font-size: 28px;">{{ stats.user_count }}</div>
+    </div>
+    <div class="model-card" style="--model-color: var(--warn);">
+      <h3>Scans logged</h3>
+      <div style="font-family: var(--font-mono); font-size: 28px;">{{ stats.scan_count }}</div>
+    </div>
+    <div class="model-card" style="--model-color: var(--safe);">
+      <h3>Best model accuracy</h3>
+      <div style="font-family: var(--font-mono); font-size: 28px;">{{ stats.best_accuracy }}%</div>
+    </div>
+    <div class="model-card" style="--model-color: var(--purple);">
+      <h3>Models trained</h3>
+      <div style="font-family: var(--font-mono); font-size: 28px;">{{ stats.models_trained }} / 3</div>
+    </div>
+  </div>
+
+  <p class="panel-label">Management</p>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 32px;">
+    <a href="{{ url_for('upload') }}" class="panel" style="display:block; text-decoration:none;">
+      <h3 style="font-size: 15px; margin: 0 0 6px;">Upload dataset</h3>
+      <p style="color: var(--text-muted); font-size: 13px; margin: 0;">Swap in a new training CSV.</p>
+    </a>
+    <a href="{{ url_for('dataset') }}" class="panel" style="display:block; text-decoration:none;">
+      <h3 style="font-size: 15px; margin: 0 0 6px;">Dataset &amp; training</h3>
+      <p style="color: var(--text-muted); font-size: 13px; margin: 0;">Preview data, retrain all 3 models.</p>
+    </a>
+    <a href="{{ url_for('performance') }}" class="panel" style="display:block; text-decoration:none;">
+      <h3 style="font-size: 15px; margin: 0 0 6px;">Performance</h3>
+      <p style="color: var(--text-muted); font-size: 13px; margin: 0;">Accuracy, precision, recall, F1 per model.</p>
+    </a>
+    <a href="{{ url_for('graphs') }}" class="panel" style="display:block; text-decoration:none;">
+      <h3 style="font-size: 15px; margin: 0 0 6px;">Graphs</h3>
+      <p style="color: var(--text-muted); font-size: 13px; margin: 0;">ROC curves, class balance, feature importance.</p>
+    </a>
+    <a href="{{ url_for('monitor') }}" class="panel" style="display:block; text-decoration:none;">
+      <h3 style="font-size: 15px; margin: 0 0 6px;">Monitor</h3>
+      <p style="color: var(--text-muted); font-size: 13px; margin: 0;">Every user's login history and scan activity.</p>
+    </a>
+    <a href="{{ url_for('scanner') }}" class="panel" style="display:block; text-decoration:none;">
+      <h3 style="font-size: 15px; margin: 0 0 6px;">Scanner</h3>
+      <p style="color: var(--text-muted); font-size: 13px; margin: 0;">The same scanner regular users get.</p>
+    </a>
+  </div>
+
+  <div class="panel">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <h3 style="font-size: 15px; margin: 0;">Recent activity</h3>
+      <a href="{{ url_for('monitor') }}" style="font-size: 12.5px; color: var(--primary);">View all →</a>
+    </div>
+    {% if recent_scans %}
+    <div class="table-wrap">
+      <table class="data-table" style="width:100%;">
+        <thead><tr><th>time</th><th>user</th><th>url</th><th>result</th></tr></thead>
+        <tbody>
+          {% for s in recent_scans %}
+          <tr>
+            <td class="val-zero">{{ s.scanned_at }}</td>
+            <td>{{ s.username }}</td>
+            <td style="max-width: 320px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ s.url }}</td>
+            <td class="{{ 'val-pos' if s.prediction == 'benign' else 'val-neg' }}">{{ s.prediction }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-faint); font-size: 13px;">No scans yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

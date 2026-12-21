@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Monitor — ThreatLens{% endblock %}
+
+{% block content %}
+<div class="page-header container">
+  
+  <h1 class="page-title">Monitor</h1>
+  <p class="page-subtitle">Who's using the app and what they've scanned. Only visible to the admin account.</p>
+</div>
+
+<div class="container" style="padding-bottom: 70px;">
+  <div class="panel" style="margin-bottom: 24px;">
+    <h3 style="font-size: 15px; margin: 0 0 6px;">Users</h3>
+    <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 18px;">{{ users|length }} account{{ 's' if users|length != 1 }} registered.</p>
+    {% if users %}
+    <div class="table-wrap">
+      <table class="data-table" style="width:100%;">
+        <thead>
+          <tr>
+            <th>username</th>
+            <th>created</th>
+            <th>last login</th>
+            <th>login count</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.username }}{% if u.username == 'admin' %} <span style="color:var(--primary); font-size:11px;">(admin)</span>{% endif %}</td>
+            <td class="val-zero">{{ u.created_at }}</td>
+            <td class="{{ 'val-zero' if not u.last_login }}">{{ u.last_login or 'never logged in' }}</td>
+            <td>{{ u.login_count or 0 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-faint); font-size: 13px;">No users yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h3 style="font-size: 15px; margin: 0 0 6px;">Scan history</h3>
+    <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 18px;">Most recent {{ scans|length }} scan{{ 's' if scans|length != 1 }} across all users.</p>
+    {% if scans %}
+    <div class="table-wrap" style="max-height: 480px; overflow-y: auto;">
+      <table class="data-table" style="width:100%;">
+        <thead>
+          <tr>
+            <th>time</th>
+            <th>user</th>
+            <th>url</th>
+            <th>model</th>
+            <th>result</th>
+            <th>confidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in scans %}
+          <tr>
+            <td class="val-zero">{{ s.scanned_at }}</td>
+            <td>{{ s.username }}</td>
+            <td style="white-space: normal; max-width: 360px; word-break: break-all;">{{ s.url }}</td>
+            <td class="val-zero">{{ s.model_used }}</td>
+            <td class="{{ 'val-pos' if s.prediction == 'benign' else 'val-neg' }}">{{ s.prediction }}</td>
+            <td>{{ (s.confidence * 100) | round(1) }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-faint); font-size: 13px;">No scans logged yet — try the Scanner page.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

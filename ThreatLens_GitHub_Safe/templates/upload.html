@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Upload dataset — ThreatLens{% endblock %}
+
+{% block content %}
+<div class="page-header container">
+ 
+  <h1 class="page-title">Upload a dataset</h1>
+  <p class="page-subtitle">
+    Upload a CSV with two columns: <code style="font-family:var(--font-mono);">url</code> and
+    <code style="font-family:var(--font-mono);">type</code> (benign / defacement / phishing / malware).
+    Currently active: <strong style="color:var(--text);">{{ active_dataset }}</strong>
+  </p>
+</div>
+
+<div class="container" style="max-width: 640px; padding-bottom: 60px;">
+  <form method="POST" enctype="multipart/form-data" class="panel">
+    <div class="field">
+      <label for="dataset">Dataset CSV</label>
+      <input type="file" id="dataset" name="dataset" accept=".csv" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">Upload dataset</button>
+  </form>
+
+  <div class="panel" style="margin-top: 20px;">
+    <h3 style="font-size: 15px; margin: 0 0 10px;">About the data</h3>
+    <p style="color: var(--text-muted); font-size: 14px; margin: 0 0 10px;">
+      This project uses the
+      <a href="https://www.kaggle.com/datasets/sid321axn/malicious-urls-dataset" target="_blank" rel="noopener" style="color: var(--primary);">Malicious URLs dataset</a>
+      from Kaggle — about 651,000 URLs labeled as benign, defacement, phishing, or malware.
+      A 10,000-row balanced sample ships with the project so it trains quickly out of the box.
+      Upload the full CSV here if you want to train on more data (it'll just take longer).
+    </p>
+    <a href="{{ url_for('dataset') }}" class="btn btn-secondary">Preview the active dataset</a>
+  </div>
+</div>
+{% endblock %}

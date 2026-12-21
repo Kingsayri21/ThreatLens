@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dataset — ThreatLens{% endblock %}
+
+{% block content %}
+<div class="page-header container">
+  
+  <h1 class="page-title">Dataset</h1>
+  <p class="page-subtitle">
+    Active file: <strong style="color:var(--text);">{{ active_dataset }}</strong> &middot;
+    {{ preview.total_rows }} rows total, showing the first {{ preview.shown_rows }}.
+  </p>
+</div>
+
+<div class="container" style="padding-bottom: 60px;">
+  <div style="display:flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+    <form method="POST" action="{{ url_for('train') }}">
+      <button type="submit" class="btn btn-primary">Train models on this dataset</button>
+    </form>
+    <a href="{{ url_for('upload') }}" class="btn btn-secondary">Upload a different dataset</a>
+  </div>
+
+  {% if preview.class_balance %}
+  <div style="display:flex; gap: 24px; flex-wrap: wrap; margin-bottom: 24px;">
+    {% for cls, count in preview.class_balance.items() %}
+    <div>
+      <div style="font-family: var(--font-mono); font-size: 20px;">{{ count }}</div>
+      <div style="color: var(--text-faint); font-size: 12px; text-transform: capitalize;">{{ cls }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if preview.rows %}
+  <div class="table-wrap" style="max-height: 620px; overflow-y: auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>url</th>
+          <th>type</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in preview.rows %}
+        <tr>
+          <td>{{ loop.index0 }}</td>
+          <td style="white-space: normal; max-width: 480px; word-break: break-all;">{{ row[preview.url_col] }}</td>
+          {% set t = row[preview.type_col] | lower %}
+          <td class="{{ 'val-pos' if t == 'benign' else 'val-neg' }}">{{ row[preview.type_col] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="color: var(--text-faint); font-size: 12px; margin-top: 10px;">Only the first {{ preview.shown_rows }} rows are rendered here for performance — training uses the full file (capped per class, see README).</p>
+  {% else %}
+  <div class="panel">No dataset loaded yet — <a href="{{ url_for('upload') }}" style="color: var(--primary);">upload one</a> to get started.</div>
+  {% endif %}
+</div>
+{% endblock %}

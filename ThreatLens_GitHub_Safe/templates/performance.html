@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Performance — ThreatLens{% endblock %}
+
+{% block content %}
+<div class="page-header container">
+ 
+  <h1 class="page-title">Model performance</h1>
+  <p class="page-subtitle">
+    {% if metrics.trained_at %}
+      Last trained {{ metrics.trained_at }} on {{ metrics.dataset_rows_used }} rows
+      
+    {% else %}
+      Models haven't been trained yet.
+    {% endif %}
+  </p>
+</div>
+
+<div class="container" style="padding-bottom: 70px;">
+  {% if metrics.models %}
+  <div class="model-cards">
+    {% set colors = {'gradient_boosting': '#2FB8A6', 'mlp': '#E3A73B', 'xgboost': '#8D82FF'} %}
+    {% for key, m in metrics.models.items() %}
+    <div class="model-card {{ '' if m.available else 'unavailable' }}" style="--model-color: {{ colors.get(key, '#2FB8A6') }};">
+      <h3>{{ m.label }}</h3>
+      {% if m.available %}
+        <div class="metric-row"><span>Accuracy</span><span>{{ (m.accuracy * 100) | round(2) }}%</span></div>
+        <div class="metric-row"><span>Precision (macro)</span><span>{{ (m.precision_macro * 100) | round(2) }}%</span></div>
+        <div class="metric-row"><span>Recall (macro)</span><span>{{ (m.recall_macro * 100) | round(2) }}%</span></div>
+        <div class="metric-row"><span>F1 (macro)</span><span>{{ (m.f1_macro * 100) | round(2) }}%</span></div>
+        <div class="metric-row"><span>ROC-AUC (micro-avg)</span><span>{{ m.roc.auc }}</span></div>
+        <div class="metric-row"><span>Training time</span><span>{{ m.train_seconds }}s</span></div>
+      {% else %}
+        <p style="color: var(--text-faint); font-size: 13px;">
+          Not installed — run <span style="font-family:var(--font-mono);">pip install xgboost</span> and retrain.
+        </p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="panel" style="margin-top: 28px;">
+    <h3 style="font-size: 15px; margin: 0 0 6px;">Per-class breakdown</h3>
+    <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 18px;">Macro averages hide how a model does on any one class — this is the same thing broken out per class.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+      {% for key, m in metrics.models.items() %}
+        {% if m.available %}
+        <div>
+          <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">{{ m.label }}</div>
+          <div class="table-wrap">
+          <table class="data-table" style="width:100%;">
+            <thead><tr><th>class</th><th>precision</th><th>recall</th><th>f1</th><th>n</th></tr></thead>
+            <tbody>
+              {% for cls, stats in m.per_class.items() %}
+              <tr>
+                <td style="text-transform:capitalize;">{{ cls }}</td>
+                <td>{{ (stats.precision * 100) | round(1) }}%</td>
+                <td>{{ (stats.recall * 100) | round(1) }}%</td>
+                <td>{{ (stats.f1 * 100) | round(1) }}%</td>
+                <td class="val-zero">{{ stats.support }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top: 24px;">
+    <h3 style="font-size: 15px; margin: 0 0 6px;">Confusion matrices</h3>
+    <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 18px;">Rows = actual class, columns = predicted class.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+      {% for key, m in metrics.models.items() %}
+        {% if m.available %}
+        <div>
+          <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">{{ m.label }}</div>
+          <div class="table-wrap">
+          <table class="data-table" style="width:100%;">
+            <thead>
+              <tr>
+                <th>actual \ pred</th>
+                {% for cls in m.confusion_matrix.labels %}<th style="text-transform:capitalize;">{{ cls }}</th>{% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in m.confusion_matrix.matrix %}
+              {% set outer_idx = loop.index0 %}
+              <tr>
+                <th style="text-transform:capitalize;">{{ m.confusion_matrix.labels[outer_idx] }}</th>
+                {% for val in row %}
+                  <td class="{{ 'val-pos' if loop.index0 == outer_idx else 'val-zero' }}">{{ val }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div style="margin-top: 24px;">
+    <form method="POST" action="{{ url_for('train') }}">
+      <button type="submit" class="btn btn-secondary">Retrain all models</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="panel">No metrics yet — <a href="{{ url_for('dataset') }}" style="color: var(--primary);">train the models</a> from the Dataset page.</div>
+  {% endif %}
+</div>
+{% endblock %}

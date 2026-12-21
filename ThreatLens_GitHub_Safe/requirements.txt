@@ -1,0 +1,7 @@
+flask
+werkzeug
+pandas
+numpy
+scikit-learn
+joblib
+xgboost

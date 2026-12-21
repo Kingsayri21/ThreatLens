@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Scanner — ThreatLens{% endblock %}
+
+{% block content %}
+<div class="page-header container">
+ 
+  <h1 class="page-title">URL Scanner</h1>
+  <p class="page-subtitle">Pick a trained model and paste a URL. Features are extracted live from the URL and scored against that model.</p>
+</div>
+
+<div class="container" style="padding-bottom: 70px;">
+  <div class="grid-2">
+    <div class="panel">
+      <div class="field">
+        <label for="model-select">Select ML model</label>
+        <select id="model-select">
+          {% for m in available_models %}
+            <option value="{{ m.key }}">{{ m.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="url-input">Enter URL to scan</label>
+        <input type="text" id="url-input" placeholder="https://example.com" autocomplete="off" spellcheck="false">
+      </div>
+      <button id="scan-btn" class="btn btn-primary btn-block">Analyze URL</button>
+      <p style="color: var(--text-faint); font-size: 12px; margin-top: 14px;">
+        Try: <span class="example" data-url="http://secure-paypal-verify-account.com/login" style="cursor:pointer; color:var(--text-muted); border-bottom:1px dotted var(--text-faint);">phishing example</span>
+        &middot;
+        <span class="example" data-url="https://www.wikipedia.org" style="cursor:pointer; color:var(--text-muted); border-bottom:1px dotted var(--text-faint);">safe example</span>
+      </p>
+      {% if not available_models %}
+        {% if is_admin %}
+        <p style="color: var(--warn); font-size: 13px; margin-top: 14px;">No trained models found yet — <a href="{{ url_for('dataset') }}" style="color: var(--primary);">train them from the Dataset page</a> first.</p>
+        {% else %}
+        <p style="color: var(--warn); font-size: 13px; margin-top: 14px;">No trained models are available right now — ask your admin to train one.</p>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="panel" id="result-panel" style="display:none;">
+      <div id="stamp" class="stamp">—</div>
+      <div style="margin-top: 16px; font-size: 13px; color: var(--text-muted);">
+        model: <span id="result-model" style="font-family: var(--font-mono); color: var(--text);"></span>
+        &middot; confidence: <span id="result-confidence" style="font-family: var(--font-mono); color: var(--text);"></span>
+      </div>
+      <div id="result-url" style="font-family: var(--font-mono); font-size: 12.5px; color: var(--text-faint); margin-top: 8px; word-break: break-all;"></div>
+      <div id="override-note" style="display:none; font-size: 12.5px; color: var(--primary); margin-top: 10px; padding: 8px 12px; background: rgba(47,216,196,0.08); border: 1px solid rgba(47,216,196,0.2); border-radius: 8px;"></div>
+
+      <div id="probabilities" style="margin-top: 20px;"></div>
+
+      <div class="signals" id="signals"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+{% endblock %}

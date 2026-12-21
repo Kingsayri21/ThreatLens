@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}ThreatLens — Malicious & Phishing URL Detection{% endblock %}
+
+{% block content %}
+<section style="padding: 90px 0 60px; border-bottom: 1px solid var(--hairline);">
+  <div class="container" style="max-width: 760px;">
+    <div class="eyebrow">THREATLENS</div>
+    <h1 style="font-size: clamp(34px, 5vw, 52px); line-height: 1.12; margin: 14px 0 18px; letter-spacing: -0.02em;">
+      Tell a phishing link from a real one before you click it.
+    </h1>
+    <p style="color: var(--text-muted); font-size: 17px; max-width: 58ch; margin-bottom: 32px;">
+     ThreatLens checks different parts of a URL like its length, special characters, entropy
+      and whether it uses an IP address. It then uses three trained machine learning models 
+      to classify the URL. The models were trained on around 651,000 real URLs from Kaggle 
+      covering benign, defaced, phishing and malware links.
+
+    </p>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      {% if session.username %}
+        <a href="{{ url_for('scanner') }}" class="btn btn-primary">Go to scanner</a>
+        <a href="{{ url_for('performance') }}" class="btn btn-secondary">View model performance</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Create an account</a>
+        <a href="{{ url_for('login') }}" class="btn btn-secondary">Log in</a>
+      {% endif %}
+    </div>
+
+    {% if best_accuracy %}
+    <div style="margin-top: 44px; display: flex; gap: 40px; flex-wrap: wrap;">
+      <div>
+        <div style="font-family: var(--font-mono); font-size: 30px; color: var(--primary);">{{ best_accuracy }}%</div>
+        <div style="color: var(--text-faint); font-size: 13px;">best model accuracy on held-out test data</div>
+      </div>
+      <div>
+        <div style="font-family: var(--font-mono); font-size: 30px;">4</div>
+        <div style="color: var(--text-faint); font-size: 13px;">classes: benign, defacement, phishing, malware</div>
+      </div>
+      <div>
+        <div style="font-family: var(--font-mono); font-size: 30px;">3</div>
+        <div style="color: var(--text-faint); font-size: 13px;">interchangeable classifiers</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section id="features" style="padding: 70px 0;">
+  <div class="container">
+    <div class="eyebrow"></div>
+    <h2 style="font-size: 28px; margin: 8px 0 40px; letter-spacing: -0.01em;">From a raw URL to a verdict</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+      <div class="panel reveal" style="transition-delay:0ms;">
+        <h3 style="margin: 0 0 8px; font-size: 16px;">1. Upload a dataset</h3>
+        <p style="color: var(--text-muted); font-size: 14px; margin: 0;">Bring your own labeled URL dataset (just a url and a type column), or start with the bundled sample from Kaggle.</p>
+      </div>
+      <div class="panel reveal" style="transition-delay:80ms;">
+        <h3 style="margin: 0 0 8px; font-size: 16px;">2. Train three models</h3>
+        <p style="color: var(--text-muted); font-size: 14px; margin: 0;">Gradient Boosting, a Multi-Layer Perceptron, and XGBoost are trained and evaluated side by side.</p>
+      </div>
+      <div class="panel reveal" style="transition-delay:160ms;">
+        <h3 style="margin: 0 0 8px; font-size: 16px;">3. Scan any URL</h3>
+        <p style="color: var(--text-muted); font-size: 14px; margin: 0;">The scanner extracts the same features live from a URL you paste in, and shows exactly which signals were flagged.</p>
+      </div>
+      <div class="panel reveal" style="transition-delay:240ms;">
+        <h3 style="margin: 0 0 8px; font-size: 16px;">4. Compare performance</h3>
+        <p style="color: var(--text-muted); font-size: 14px; margin: 0;">Accuracy, precision, recall, F1, confusion matrices, and ROC curves for every model, in one dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

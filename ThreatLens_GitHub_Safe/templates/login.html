@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Log in — ThreatLens{% endblock %}
+
+{% block content %}
+<section class="container" style="max-width: 400px; padding: 70px 0;">
+  
+  <h1 class="page-title" style="margin-bottom: 26px;">Log in</h1>
+
+  <form method="POST" class="panel">
+    <div class="field">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" placeholder="admin" required autofocus>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">Log in to dashboard</button>
+  </form>
+
+  
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Graphs — ThreatLens{% endblock %}
+
+{% block content %}
+<div class="page-header container">
+  <div class="eyebrow"></div>
+  <h1 class="page-title">Graphs</h1>
+  <p class="page-subtitle">Visual comparison of the trained models: accuracy metrics, ROC curves, dataset balance, and the most influential features.</p>
+</div>
+
+<div class="container" style="padding-bottom: 70px;">
+  {% if metrics.models %}
+  <div class="grid-2">
+    <div class="panel">
+      <h3 style="font-size: 15px; margin: 0 0 16px;">Model comparison</h3>
+      <div id="metricsChart"></div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size: 15px; margin: 0 0 16px;">ROC curves (micro-average across all classes)</h3>
+      <div id="rocChart"></div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size: 15px; margin: 0 0 16px;">Dataset class balance</h3>
+      <div id="balanceChart"></div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size: 15px; margin: 0 0 16px;">Top features (Gradient Boosting)</h3>
+      <div id="importanceChart"></div>
+    </div>
+  </div>
+  {% else %}
+  <div class="panel">No metrics yet — <a href="{{ url_for('dataset') }}" style="color: var(--primary);">train the models</a> first.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const metrics = {{ metrics | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/graphs.js') }}"></script>
+{% endblock %}
